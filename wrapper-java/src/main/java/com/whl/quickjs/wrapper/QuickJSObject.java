@@ -2,6 +2,7 @@ package com.whl.quickjs.wrapper;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -111,14 +112,13 @@ public class QuickJSObject implements JSObject {
             e.printStackTrace();
         }
 
-        if (javaObj == null) {
-            throw new NullPointerException("The JavaObj cannot be null. An error occurred in newInstance!");
-        }
-
         JSObject jsObj = context.createNewJSObject();
         Method[] methods = clazz.getMethods();
         Object finalJavaObj = javaObj;
         for (Method method : methods) {
+            if (finalJavaObj == null && !Modifier.isStatic(method.getModifiers())) {
+                continue;
+            }
             JSMethod jsMethod = method.getAnnotation(JSMethod.class);
             if (jsMethod == null) {
                 continue;
