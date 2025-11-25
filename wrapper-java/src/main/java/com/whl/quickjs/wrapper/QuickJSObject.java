@@ -118,19 +118,25 @@ public class QuickJSObject implements JSObject {
         JSObject jsObj = context.createNewJSObject();
         Method[] methods = clazz.getMethods();
         for (Method method : methods) {
-            if (method.isAnnotationPresent(JSMethod.class)) {
-                Object finalJavaObj = javaObj;
-                jsObj.setProperty(method.getName(), args -> {
-                    try {
-                        return method.invoke(finalJavaObj, args);
-                    } catch (IllegalAccessException e) {
-                        e.printStackTrace();
-                    } catch (InvocationTargetException e) {
-                        e.printStackTrace();
-                    }
-                    return null;
-                });
+            JSMethod jsMethod = method.getAnnotation(JSMethod.class);
+            if (jsMethod == null) {
+                continue;
             }
+            String jsMethodName = jsMethod.value();
+            if (jsMethodName.isBlank()) {
+                jsMethodName = method.getName();
+            }
+            Object finalJavaObj = javaObj;
+            jsObj.setProperty(jsMethodName, args -> {
+                try {
+                    return method.invoke(finalJavaObj, args);
+                } catch (IllegalAccessException e) {
+                    e.printStackTrace();
+                } catch (InvocationTargetException e) {
+                    e.printStackTrace();
+                }
+                return null;
+            });
         }
 
         setProperty(name, jsObj);
