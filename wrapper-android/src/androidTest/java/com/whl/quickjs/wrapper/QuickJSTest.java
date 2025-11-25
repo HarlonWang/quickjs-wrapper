@@ -491,33 +491,33 @@ public class QuickJSTest {
     }
 
     public static class TestJava {
-        @JSMethod
-        public boolean test1(String message) {
+        @JSMethod("test1")
+        public boolean test(String message) {
             return TextUtils.equals("arg1", message);
         }
 
-        @JSMethod
-        public boolean test2(String message, int age) {
+        @JSMethod("test2")
+        public boolean test(String message, int age) {
             return TextUtils.equals("arg1", message) && 18 == age;
         }
 
-        @JSMethod
-        public boolean testArray(JSArray array) {
+        @JSMethod("testArray")
+        public boolean test(JSArray array) {
             String arg1 = (String) array.get(0);
             int age = (int) array.get(1);
             array.release();
             return TextUtils.equals("arg1", arg1) && 18 == age;
         }
 
-        @JSMethod
-        public boolean testObject(JSObject jsObj) {
+        @JSMethod("testObject")
+        public boolean test(JSObject jsObj) {
             String str = jsObj.stringify();
             jsObj.release();
             return TextUtils.equals("{\"arg1\":\"a\",\"arg2\":18}", str);
         }
 
-        @JSMethod
-        public boolean testAll(JSObject object, JSArray message, int age, String name) {
+        @JSMethod("testAll")
+        public boolean test(JSObject object, JSArray message, int age, String name) {
             String oStr = object.stringify();
             String mStr = message.stringify();
             object.release();
