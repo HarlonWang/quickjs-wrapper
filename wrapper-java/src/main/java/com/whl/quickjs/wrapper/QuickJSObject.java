@@ -5,7 +5,6 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 
 /**
@@ -104,10 +103,11 @@ public class QuickJSObject implements JSObject {
     public void setProperty(String name, Class<?> clazz) {
         Object javaObj = null;
         try {
-            javaObj = clazz.newInstance();
-        } catch (IllegalAccessException e) {
-            e.printStackTrace();
-        } catch (InstantiationException e) {
+            javaObj = clazz.getConstructor().newInstance();
+        } catch (IllegalAccessException
+                 | InstantiationException
+                 | InvocationTargetException
+                 | NoSuchMethodException e) {
             e.printStackTrace();
         }
 
@@ -117,6 +117,7 @@ public class QuickJSObject implements JSObject {
 
         JSObject jsObj = context.createNewJSObject();
         Method[] methods = clazz.getMethods();
+        Object finalJavaObj = javaObj;
         for (Method method : methods) {
             JSMethod jsMethod = method.getAnnotation(JSMethod.class);
             if (jsMethod == null) {
@@ -126,13 +127,10 @@ public class QuickJSObject implements JSObject {
             if (jsMethodName.isBlank()) {
                 jsMethodName = method.getName();
             }
-            Object finalJavaObj = javaObj;
             jsObj.setProperty(jsMethodName, args -> {
                 try {
                     return method.invoke(finalJavaObj, args);
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                } catch (InvocationTargetException e) {
+                } catch (IllegalAccessException | InvocationTargetException e) {
                     e.printStackTrace();
                 }
                 return null;
@@ -294,6 +292,7 @@ public class QuickJSObject implements JSObject {
         return toArray(filter, null, null);
     }
 
+    @SuppressWarnings("unchecked")
     protected void convertToMap(Object target, Object map, HashMap<Long, Object> circulars, MapFilter filter, Object extra, MapCreator mapCreator) {
         circulars.put(((JSObject) target).getPointer(), map);
 
@@ -320,7 +319,7 @@ public class QuickJSObject implements JSObject {
                     Object refValue = circulars.get(pointer);
                     if (map instanceof Map) {
                         ((Map<String, Object>) map).put(key, refValue);
-                    } else if (map instanceof ArrayList){
+                    } else if (map instanceof ArrayList) {
                         ((ArrayList<Object>) map).add(refValue);
                     }
                     continue;
@@ -338,7 +337,7 @@ public class QuickJSObject implements JSObject {
                 convertToMap(value, list, circulars, filter, extra, mapCreator);
                 if (map instanceof Map) {
                     ((Map<String, Object>) map).put(key, list);
-                } else if (map instanceof ArrayList){
+                } else if (map instanceof ArrayList) {
                     ((ArrayList<Object>) map).add(list);
                 }
                 ((JSArray) value).release();
@@ -350,7 +349,7 @@ public class QuickJSObject implements JSObject {
                 convertToMap(value, valueMap, circulars, filter, extra, mapCreator);
                 if (map instanceof Map) {
                     ((Map<String, Object>) map).put(key, valueMap);
-                } else if (map instanceof ArrayList){
+                } else if (map instanceof ArrayList) {
                     ((ArrayList<Object>) map).add(valueMap);
                 }
                 ((JSObject) value).release();
@@ -360,7 +359,7 @@ public class QuickJSObject implements JSObject {
             // Primitive types.
             if (map instanceof Map) {
                 ((Map<String, Object>) map).put(key, value);
-            } else if (map instanceof ArrayList){
+            } else if (map instanceof ArrayList) {
                 ((ArrayList<Object>) map).add(value);
             }
         }
