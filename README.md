@@ -71,7 +71,16 @@ Alternatively, if you already have the project checked out, you can initialize t
 ```git
 git submodule update --init
 ```
+To build the JNI shared library, please follow these steps:
 
+1. Install [JDK](https://docs.aws.amazon.com/corretto/latest/corretto-7-ug/downloads-list.html) and [CMake](https://cmake.org/download/).
+
+2. Set the **JAVA_HOME** system environment variable, and add **CMake** to your **PATH**.  
+    - For Windows users, install [mingw-w64](https://github.com/skeeto/w64devkit) and add its **bin** directory to your **PATH**.
+
+3. Run the build script:  
+    - **Windows:** [build-jni.bat](./build-jni.bat)
+    - **MacOS/Linux:** [build-jni.sh](./build-jni.sh)
 ## Usage
 
 ### Initialization
